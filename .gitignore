@@ -22,3 +22,6 @@ checkpoints/
 *.log
 .DS_Store
 Thumbs.db
+
+train_student_performative.py
+runs_legacy_depthwise.csv

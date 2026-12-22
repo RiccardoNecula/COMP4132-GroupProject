@@ -1,0 +1,54 @@
+{
+  "experiment_name": "comp4132_cifar10_dilation_kd",
+  "dataset": {
+    "name": "CIFAR10",
+    "num_classes": 10,
+    "in_channels": 3,
+    "data_dir": "data",
+    "split_file": "splits/cifar10_splits.json",
+    "student_train_n": 2500,
+    "val_n": 5000,
+    "normalize": {
+      "mean": [0.4914, 0.4822, 0.4465],
+      "std": [0.247, 0.2435, 0.2616]
+    }
+  },
+  "models": {
+    "architectures": ["control", "modified"],
+    "expected_trainable_params": 242474,
+    "init_weights_dir": "artifacts/init_weights"
+  },
+  "seeds": [7, 42, 333],
+  "training": {
+    "epochs_smoke": 2,
+    "epochs_final": 20,
+    "batch_size": 128,
+    "eval_batch_size": 256,
+    "lr": 0.001,
+    "optimizer": "Adam",
+    "num_workers": 0
+  },
+  "distillation": {
+    "temperature": 4.0,
+    "alpha": 0.5,
+    "loss": "kl_div_t2_plus_ce",
+    "conditions": {
+      "hard_labels": {
+        "teacher_scores": ""
+      },
+      "resnet18_kd": {
+        "teacher_scores": "artifacts/teachers/resnet18_student_train_logits.pt",
+        "fallback_npy": "artifacts/teachers/resnet18_student_train_logits.npy"
+      },
+      "clip_kd": {
+        "teacher_scores": "artifacts/teachers/clip_student_train_logits.pt",
+        "fallback_npy": "artifacts/teachers/clip_student_train_logits.npy"
+      }
+    }
+  },
+  "logging": {
+    "results_csv": "results/runs.csv",
+    "clean_csv": "results/runs_clean.csv",
+    "legacy_csv": "results/runs_legacy_depthwise.csv"
+  }
+}
