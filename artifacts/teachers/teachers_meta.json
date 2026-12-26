@@ -1,0 +1,44 @@
+{
+  "resnet18_kd": {
+    "model": "torchvision resnet18, IMAGENET1K_V1, frozen backbone + linear head",
+    "head_train_source": "student",
+    "head_train_n": 2500,
+    "epochs": 100,
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "seed": 0,
+    "file": "artifacts/teachers/resnet18_student_train_logits.pt",
+    "split_id": "f24aa59b8c16",
+    "val_top1": 80.5,
+    "student_train_top1": 100.0,
+    "mean_max_prob_T1": 0.9665,
+    "mean_max_prob_T4": 0.6169,
+    "torch_version": "2.16.0+cpu",
+    "created_utc": "2026-12-26T10:00:13+00:00"
+  },
+  "clip_kd": {
+    "model": "open_clip ViT-B-32-quickgelu (openai), zero-shot",
+    "open_clip_version": "4.3.0",
+    "logit_scale": 100.0,
+    "prompts": [
+      "a photo of a airplane.",
+      "a photo of a automobile.",
+      "a photo of a bird.",
+      "a photo of a cat.",
+      "a photo of a deer.",
+      "a photo of a dog.",
+      "a photo of a frog.",
+      "a photo of a horse.",
+      "a photo of a ship.",
+      "a photo of a truck."
+    ],
+    "file": "artifacts/teachers/clip_student_train_logits.pt",
+    "split_id": "f24aa59b8c16",
+    "val_top1": 87.9,
+    "student_train_top1": 88.68,
+    "mean_max_prob_T1": 0.8401,
+    "mean_max_prob_T4": 0.3145,
+    "torch_version": "2.16.0+cpu",
+    "created_utc": "2026-12-26T10:17:58+00:00"
+  }
+}
