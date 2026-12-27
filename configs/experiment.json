@@ -21,7 +21,7 @@
   "seeds": [7, 42, 333],
   "training": {
     "epochs_smoke": 2,
-    "epochs_final": 20,
+    "epochs_final": 30,
     "batch_size": 128,
     "eval_batch_size": 256,
     "lr": 0.001,

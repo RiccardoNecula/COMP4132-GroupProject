@@ -41,6 +41,12 @@ CSV_FIELDS = [
 ]
 
 
+def load_config(config_path: Path) -> dict:
+    if config_path.exists():
+        return json.loads(config_path.read_text(encoding="utf-8"))
+    return {}
+
+
 def set_seed(seed: int) -> None:
     random.seed(seed)
     torch.manual_seed(seed)
@@ -176,22 +182,65 @@ def append_csv(csv_path: Path, row: dict[str, object]) -> None:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Train COMP4132 student CNN.")
+    pre_parser = argparse.ArgumentParser(add_help=False)
+    pre_parser.add_argument("--config", type=Path, default=Path("configs/experiment.json"))
+    pre_args, _ = pre_parser.parse_known_args()
+    cfg = load_config(pre_args.config)
+
+    ds_cfg = cfg.get("dataset", {})
+    tr_cfg = cfg.get("training", {})
+    kd_cfg = cfg.get("distillation", {})
+    mdl_cfg = cfg.get("models", {})
+    log_cfg = cfg.get("logging", {})
+
+    parser = argparse.ArgumentParser(
+        description="Train COMP4132 student CNN.",
+        parents=[pre_parser],
+    )
     parser.add_argument("--arch", choices=("control", "modified"), default="control")
     parser.add_argument("--condition", type=str, default="hard_labels")
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--epochs", type=int, default=2)
-    parser.add_argument("--batch-size", type=int, default=128)
-    parser.add_argument("--lr", type=float, default=1e-3)
-    parser.add_argument("--temperature", type=float, default=4.0)
-    parser.add_argument("--alpha", type=float, default=0.5)
+    parser.add_argument("--epochs", type=int, default=int(tr_cfg.get("epochs_final", 30)))
+    parser.add_argument("--batch-size", type=int, default=int(tr_cfg.get("batch_size", 128)))
+    parser.add_argument("--lr", type=float, default=float(tr_cfg.get("lr", 1e-3)))
+    parser.add_argument("--temperature", type=float, default=float(kd_cfg.get("temperature", 4.0)))
+    parser.add_argument("--alpha", type=float, default=float(kd_cfg.get("alpha", 0.5)))
     parser.add_argument("--teacher-scores", type=str, default="")
-    parser.add_argument("--data-dir", type=Path, default=Path("data"))
-    parser.add_argument("--split-file", type=Path, default=Path("splits/cifar10_splits.json"))
-    parser.add_argument("--init-dir", type=Path, default=Path("artifacts/init_weights"))
-    parser.add_argument("--results-csv", type=Path, default=Path("results/runs.csv"))
-    parser.add_argument("--verify-teacher", action="store_true", help="Validate teacher file and exit.")
-    return parser.parse_args()
+    parser.add_argument("--data-dir", type=Path, default=Path(ds_cfg.get("data_dir", "data")))
+    parser.add_argument(
+        "--split-file",
+        type=Path,
+        default=Path(ds_cfg.get("split_file", "splits/cifar10_splits.json")),
+    )
+    parser.add_argument(
+        "--init-dir",
+        type=Path,
+        default=Path(mdl_cfg.get("init_weights_dir", "artifacts/init_weights")),
+    )
+    parser.add_argument(
+        "--results-csv",
+        type=Path,
+        default=Path(log_cfg.get("results_csv", "results/runs.csv")),
+    )
+    parser.add_argument(
+        "--verify-teacher",
+        action="store_true",
+        help="Validate teacher file and exit without training.",
+    )
+    args = parser.parse_args()
+
+    # Auto-resolve teacher_scores from config if omitted for a KD condition
+    if not args.teacher_scores and args.condition != "hard_labels":
+        cond_spec = kd_cfg.get("conditions", {}).get(args.condition, {})
+        candidate = cond_spec.get("teacher_scores", "")
+        if candidate and Path(candidate).exists():
+            args.teacher_scores = candidate
+        elif cond_spec.get("fallback_npy"):
+            args.teacher_scores = cond_spec["fallback_npy"]
+        elif candidate:
+            args.teacher_scores = candidate
+
+    return args
 
 
 def main() -> None:

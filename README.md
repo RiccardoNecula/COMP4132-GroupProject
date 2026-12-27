@@ -20,7 +20,23 @@ We **reject** the original hypothesis that receptive-field dilation amplifies kn
 Install via:
 
 ```powershell
-pip install torch torchvision open_clip_torch==4.3.0 numpy
+# 1. Install dependencies
+pip install torch torchvision open-clip-torch numpy
+
+# 2. Verify parity, split, and teacher caches
+python .\models.py
+python .\make_splits.py
+python .\verify_setup.py --check-teachers
+
+# 3. Verify one teacher explicitly (exits without training)
+python .\train_student.py --arch control --condition resnet18_kd --seed 7 --teacher-scores artifacts\teachers\resnet18_student_train_logits.pt --verify-teacher
+
+# 4. Run actual 30-epoch CPU training (no --verify-teacher)
+python .\train_student.py --arch control --condition resnet18_kd --seed 7 --epochs 30 --teacher-scores artifacts\teachers\resnet18_student_train_logits.pt
+python .\train_student.py --arch modified --condition resnet18_kd --seed 7 --epochs 30 --teacher-scores artifacts\teachers\resnet18_student_train_logits.pt
+
+# 5. Summarize and write results/runs_clean.csv
+python .\summarize_results.py --out-clean-csv results\runs_clean.csv
 ```
 
 ---
@@ -108,8 +124,12 @@ Expected: both models report `242,474` trainable parameters, split ID is `f24aa5
 ### 2. Run one main comparison (`control` vs. `modified` under `resnet18_kd`, seed `7`)
 
 ```powershell
-python .\train_student.py --arch control --condition resnet18_kd --seed 7 --epochs 30 --verify-teacher
-python .\train_student.py --arch modified --condition resnet18_kd --seed 7 --epochs 30 --verify-teacher
+# Optional pre-check (exits without training)
+python .\train_student.py --arch control --condition resnet18_kd --seed 7 --teacher-scores artifacts\teachers\resnet18_student_train_logits.pt --verify-teacher
+
+# Actual 30-epoch CPU training runs
+python .\train_student.py --arch control --condition resnet18_kd --seed 7 --epochs 30 --teacher-scores artifacts\teachers\resnet18_student_train_logits.pt
+python .\train_student.py --arch modified --condition resnet18_kd --seed 7 --epochs 30 --teacher-scores artifacts\teachers\resnet18_student_train_logits.pt
 ```
 
 *(Optional: swap `--condition` to `hard_labels` or `clip_kd`, and repeat for `--seed 42` and `--seed 333` to rebuild the full 18-run matrix.)*

@@ -17,3 +17,4 @@ be5c900e883f,2026-12-26T15:29:15+00:00,f24aa59b8c16,control,clip_kd,333,30,128,0
 2f5e37b2d2b8,2026-12-26T15:31:15+00:00,f24aa59b8c16,modified,clip_kd,7,30,128,0.001,4.0,0.5,242474,2500,49.66,49.77,105.86,artifacts/teachers/clip_student_train_logits.pt,2c616be0aa74
 d704a19e3dd0,2026-12-26T15:33:18+00:00,f24aa59b8c16,modified,clip_kd,42,30,128,0.001,4.0,0.5,242474,2500,49.18,48.38,108.60,artifacts/teachers/clip_student_train_logits.pt,2c616be0aa74
 b2d2bc92bd89,2026-12-26T15:35:18+00:00,f24aa59b8c16,modified,clip_kd,333,30,128,0.001,4.0,0.5,242474,2500,56.70,57.12,106.12,artifacts/teachers/clip_student_train_logits.pt,2c616be0aa74
+19a100aaa087,2026-12-27T20:41:26+00:00,f24aa59b8c16,control,hard_labels,7,30,128,0.001,,,242474,2500,53.36,55.21,87.64,,
